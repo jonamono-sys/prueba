@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador EXANI - Niveles</title>
+<style>
+  :root{
+    --azul:#1d4e89;
+    --azul2:#2e6db4;
+    --verde:#2e8b57;
+    --rojo:#c0392b;
+    --gris:#f3f5f9;
+    --borde:#d8dee9;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+    margin:0;background:var(--gris);color:#1f2933;line-height:1.5;
+  }
+  header{
+    background:linear-gradient(135deg,var(--azul),var(--azul2));
+    color:#fff;padding:22px 18px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.15);
+  }
+  header h1{margin:0;font-size:1.5rem;}
+  header p{margin:6px 0 0;opacity:.9;font-size:.95rem;}
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 60px;}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  .progress-top{position:sticky;top:0;z-index:20;background:rgba(243,245,249,.96);backdrop-filter:blur(4px);padding:10px 16px;border-bottom:1px solid var(--borde);}
+  .progress-top .bar{height:10px;background:#e1e7f0;border-radius:6px;overflow:hidden;}
+  .progress-top .fill{height:100%;width:0;background:linear-gradient(90deg,var(--azul),var(--verde));transition:width .3s;}
+  .progress-top .lbl{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:6px;color:#52606d;font-weight:600;}
+  .section-title{color:var(--azul);font-size:1.2rem;border-left:5px solid var(--azul2);padding-left:10px;margin:28px 0 6px;}
+  .section-desc{font-size:.9rem;color:#52606d;margin:0 0 8px;}
+  .passage{background:#eef3fb;border-radius:10px;padding:14px 16px;font-size:.95rem;margin-bottom:10px;}
+  .passage h4{margin:0 0 8px;color:var(--azul);}
+  .passage p{margin:0 0 8px;}
+  .q{margin:16px 0;padding-bottom:8px;}
+  .q .qtext{font-weight:600;margin-bottom:10px;}
+  .q .qtext .num{color:var(--azul2);}
+  .opt{display:block;border:1px solid var(--borde);border-radius:8px;padding:10px 12px;margin:6px 0;cursor:pointer;transition:.15s;background:#fff;}
+  .opt:hover{border-color:var(--azul2);background:#f5f9ff;}
+  .opt input{margin-right:9px;}
+  .opt.sel{border-color:var(--azul2);background:#eaf2fd;}
+  .opt.correct{border-color:var(--verde);background:#e9f7ef;}
+  .opt.wrong{border-color:var(--rojo);background:#fdecea;}
+  .tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:8px;vertical-align:middle;}
+  .tag.ok{background:#e9f7ef;color:var(--verde);}
+  .tag.no{background:#fdecea;color:var(--rojo);}
+  button{font-family:inherit;font-size:1rem;border:none;border-radius:8px;padding:12px 26px;cursor:pointer;font-weight:600;}
+  .btn-main{background:var(--azul);color:#fff;}
+  .btn-main:hover{background:var(--azul2);}
+  .btn-ghost{background:#fff;color:var(--azul);border:1px solid var(--azul);}
+  .center{text-align:center;}
+  .scorebox{text-align:center;padding:10px;}
+  .score-num{font-size:3rem;font-weight:800;}
+  .score-pct{font-size:1.1rem;color:#52606d;}
+  .bars td{padding:6px 8px;}
+  table.bars{width:100%;border-collapse:collapse;margin-top:10px;}
+  table.bars td:first-child{font-weight:600;}
+  .minibar{background:#e1e7f0;border-radius:5px;height:14px;overflow:hidden;min-width:120px;}
+  .minibar span{display:block;height:100%;background:var(--azul2);}
+  .hidden{display:none;}
+  .warn{color:var(--rojo);font-size:.88rem;margin-top:8px;}
+  footer{text-align:center;font-size:.78rem;color:#90a4b8;padding:20px;}
+  /* tarjetas de nivel */
+  .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px;}
+  .level{border:2px solid var(--borde);border-radius:14px;padding:20px;cursor:pointer;transition:.18s;background:#fff;text-align:center;}
+  .level:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(29,78,137,.18);}
+  .level .ico{font-size:2.2rem;}
+  .level h3{margin:8px 0 4px;}
+  .level .lvl-desc{font-size:.85rem;color:#52606d;margin:0 0 12px;min-height:46px;}
+  .level.p1{border-color:#2e8b57;}
+  .level.p2{border-color:#2e6db4;}
+  .level.p3{border-color:#c0392b;}
+  .level .diff{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:20px;}
+  .p1 .diff{background:#e9f7ef;color:var(--verde);}
+  .p2 .diff{background:#eaf2fd;color:var(--azul2);}
+  .p3 .diff{background:#fdecea;color:var(--rojo);}
+  .level .qcount{display:block;font-size:.78rem;color:#90a4b8;margin-top:10px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Simulador de Examen · EXANI</h1>
+  <p id="subhdr">Elige tu nivel de dificultad</p>
+</header>
+
+<div class="progress-top hidden" id="progressTop">
+  <div class="lbl"><span id="plLeft">Examen</span><span id="plRight">0 / 0 respondidas</span></div>
+  <div class="bar"><div class="fill" id="plFill"></div></div>
+</div>
+
+<div class="wrap">
+
+  <!-- INTRO / SELECCIÓN DE NIVEL -->
+  <div class="card" id="screenIntro">
+    <h2 style="color:var(--azul);margin-top:0">Bienvenido/a</h2>
+    <p>Este simulador cuenta con <strong>tres exámenes</strong> de distinta dificultad. Selecciona el nivel con el que deseas practicar. Cada examen evalúa: Comprensión Lectora, Redacción Indirecta, Pensamiento Matemático, Pensamiento Científico e Inglés.</p>
+    <div class="levels" id="levelCards"></div>
+  </div>
+
+  <!-- EXAMEN -->
+  <div id="screenExam" class="hidden">
+    <div class="card">
+      <h2 id="examTitle" style="color:var(--azul);margin:0"></h2>
+      <p class="section-desc" id="examSubtitle"></p>
+    </div>
+    <div id="examBody"></div>
+    <div class="card center" id="finishCard">
+      <p class="warn hidden" id="unansweredWarn"></p>
+      <button class="btn-main" id="btnFinish">Finalizar examen</button>
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div id="screenResult" class="hidden">
+    <div class="card">
+      <h2 style="color:var(--azul);margin-top:0" id="resultTitle"></h2>
+      <div class="scorebox">
+        <div class="score-num" id="scoreNum"></div>
+        <div class="score-pct" id="scorePct"></div>
+        <div id="scoreMsg" style="margin-top:8px;font-weight:600"></div>
+      </div>
+      <table class="bars" id="sectionTable"></table>
+      <div class="center" style="margin-top:22px">
+        <button class="btn-ghost" id="btnReview">Ver respuestas correctas</button>
+        <button class="btn-main" id="btnHome">Elegir otro nivel</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Simulador de práctica · Generado a partir de las prácticas Principiante, Medio y Avanzado</footer>
+
+<script>
+/* ====================== DATOS DE LOS EXÁMENES ====================== */
+/* correct (c): índice de la opción correcta (0=A,1=B,2=C) */
+
+const EXAM1 = {
+  id:"p1", title:"Examen — Nivel Principiante",
+  questions_total:70,
+  sections: [
+    {
+      name: "Comprensión Lectora",
+      passage: {
+        title: "Texto: Un proyecto comunitario en la biblioteca",
+        paragraphs: [
+          "En varias comunidades del país, los estudiantes de educación media han comenzado a participar en proyectos para recuperar espacios públicos que habían permanecido abandonados durante años. Uno de esos proyectos surgió cuando un grupo de jóvenes observó que la biblioteca de su colonia recibía muy pocas visitas y que gran parte de sus libros permanecían guardados sin ser consultados.",
+          "Después de hablar con los encargados del lugar, los alumnos propusieron organizar actividades semanales de lectura, intercambio de libros y talleres de escritura. La idea era atraer a niños, adolescentes y adultos mayores para que la biblioteca se convirtiera en un punto de encuentro para la comunidad.",
+          "Al principio, algunos vecinos pensaron que el proyecto tendría poco éxito, porque consideraban que la mayoría de las personas prefería utilizar internet para obtener información o entretenerse. Sin embargo, los organizadores explicaron que los medios digitales y los libros impresos no tenían que competir entre sí, ya que ambos podían complementar el aprendizaje y el acceso a la cultura.",
+          "Con el paso de los meses, la asistencia aumentó. Además de las actividades literarias, se realizaron charlas sobre el cuidado del medio ambiente y campañas para reunir materiales escolares destinados a familias con dificultades económicas. Estas acciones fortalecieron la colaboración entre los habitantes y demostraron que la participación colectiva puede contribuir a resolver problemas comunes.",
+          "Los responsables del proyecto señalaron que el mayor logro no fue únicamente incrementar el número de visitantes de la biblioteca, sino despertar el interés de muchas personas por compartir conocimientos y trabajar en beneficio de su comunidad."
+        ]
+      },
+      questions: [
+        {q:"¿Cuál es el propósito principal del texto?",o:["Explicar cómo se desarrolló un proyecto comunitario relacionado con la biblioteca.","Convencer a los lectores de dejar de utilizar internet.","Narrar la historia de la fundación de una biblioteca nacional."],c:0},
+        {q:"Según el texto, ¿qué motivó a los estudiantes a organizar el proyecto?",o:["La falta de computadoras en la escuela.","El poco uso que tenía la biblioteca de la colonia.","La obligación de cumplir con una tarea escolar."],c:1},
+        {q:"La expresión \"ambos podían complementar el aprendizaje\" se refiere a:",o:["Los talleres y las campañas.","Los niños y los adultos mayores.","Los medios digitales y los libros impresos."],c:2},
+        {q:"¿Qué relación existe entre el tercer y el cuarto párrafo?",o:["El tercero presenta una duda o problema y el cuarto muestra sus resultados.","El tercero describe el final del proyecto y el cuarto explica su origen.","El tercero expone una ley y el cuarto presenta una sanción."],c:0},
+        {q:"¿Cuál de las siguientes acciones corresponde a la participación social mencionada en el texto?",o:["Organizar campañas para reunir materiales escolares.","Sustituir las bibliotecas por plataformas digitales.","Vender los libros antiguos para obtener recursos."],c:0},
+        {q:"A partir del texto, se puede inferir que los organizadores consideraban que:",o:["La colaboración entre personas puede generar beneficios colectivos.","Solo los jóvenes deben participar en actividades culturales.","Las bibliotecas han perdido completamente su utilidad."],c:0},
+        {q:"¿Qué característica del texto permite identificarlo como predominantemente informativo?",o:["Presenta hechos y explica el desarrollo de una iniciativa.","Utiliza diálogos extensos entre los personajes.","Relata sucesos fantásticos imposibles de comprobar."],c:0},
+        {q:"¿Cuál de las siguientes opciones expresa mejor la idea central del último párrafo?",o:["El éxito del proyecto dependió únicamente del número de libros disponibles.","El principal resultado fue fortalecer el intercambio de conocimientos y la cooperación.","La biblioteca dejó de realizar actividades culturales."],c:1},
+        {q:"Si el texto se publicara en un boletín escolar, ¿cuál sería un título adecuado?",o:["\"La desaparición de las bibliotecas públicas\"","\"Un proyecto comunitario que impulsó la lectura y la colaboración\"","\"Las ventajas económicas de vender libros usados\""],c:1},
+        {q:"¿Qué función cumple la mención de las campañas de apoyo a familias con dificultades económicas?",o:["Mostrar que el proyecto amplió su impacto hacia otras necesidades de la comunidad.","Demostrar que las actividades literarias fueron canceladas.","Explicar por qué disminuyó la asistencia a la biblioteca."],c:0}
+      ]
+    },
+    {
+      name: "Redacción Indirecta",
+      desc: "Ortografía, puntuación, cohesión y coherencia.",
+      questions: [
+        {q:"¿Cuál oración está escrita correctamente?",o:["Ayer fuimos al museo, y después, visitamos la biblioteca.","Ayer fuimos al museo y después visitamos la biblioteca.","Ayer fuimos al museo y, después visitamos la biblioteca."],c:1},
+        {q:"Elige la opción con la ortografía correcta.",o:["El científico explicó el fenómeno con mucha precisión.","El cientifico explicó el fenomeno con mucha precisión.","El científico explicó el fenómenó con mucha precisión."],c:0},
+        {q:"¿Cuál opción completa el texto de manera más coherente?  «María estudió durante toda la semana para el examen. ____ obtuvo una de las mejores calificaciones del grupo.»",o:["Sin embargo,","Por eso,","Aunque,"],c:1},
+        {q:"Selecciona la oración que presenta una puntuación adecuada.",o:["Si terminas la tarea puedes salir a jugar.","Si terminas la tarea, puedes salir a jugar.","Si, terminas la tarea puedes salir a jugar."],c:1},
+        {q:"Elige la opción que mantiene la cohesión del texto.  «Los vecinos organizaron una campaña para limpiar el parque. También sembraron árboles y colocaron bancas nuevas. ____ muchas familias comenzaron a visitar el lugar.»",o:["En cambio,","Como resultado,","A pesar de eso,"],c:1},
+        {q:"¿Cuál oración está escrita correctamente?",o:["El director anunció que habría cambios en el horario.","El director anunció que habria cambios en el horario.","El director anunció que habría cambios en él horario."],c:0},
+        {q:"Elige la opción que da coherencia al texto.  «El equipo terminó el proyecto antes de la fecha límite. ____ pudo revisar los detalles con mayor tranquilidad.»",o:["Por lo tanto,","No obstante,","Aun así que,"],c:0},
+        {q:"¿En cuál opción se emplean correctamente los signos de puntuación?",o:["Pedro compró cuadernos, lápices, colores y reglas.","Pedro compró cuadernos lápices, colores y reglas.","Pedro, compró cuadernos, lápices colores y reglas."],c:0},
+        {q:"Selecciona la palabra escrita correctamente.",o:["Excepción","Ecepción","Exepción"],c:0},
+        {q:"Elige la opción que mejora la cohesión del párrafo.  «La conferencia inició a las nueve de la mañana. Los asistentes escucharon las ponencias y participaron en los talleres. ____ se entregaron las constancias.»",o:["Finalmente,","Mientras,","Aunque,"],c:0},
+        {q:"¿Cuál oración presenta una ortografía correcta?",o:["La investigación aportó información valiosa para el estudio.","La investigacion aportó información valiosa para el estudio.","La investigación aporto información valiosa para el estudio."],c:0},
+        {q:"¿Qué conector completa mejor el texto?  «El clima empeoró durante la tarde. ____ los organizadores suspendieron el evento.»",o:["Por ello,","En cambio,","Es decir que,"],c:0},
+        {q:"¿Cuál opción utiliza adecuadamente la coma?",o:["Cuando terminó la película, todos aplaudieron.","Cuando terminó, la película todos aplaudieron.","Cuando, terminó la película todos aplaudieron."],c:0},
+        {q:"Elige la palabra con escritura correcta.",o:["Convivencia","Convibencia","Combivencia"],c:0},
+        {q:"Selecciona la opción que mantiene la coherencia del texto.  «El laboratorio recibió equipo nuevo para realizar experimentos. Los estudiantes fueron capacitados para utilizarlo correctamente. ____ las prácticas se desarrollaron con mayor seguridad.»",o:["Como consecuencia,","Sin embargo,","A pesar de que,"],c:0}
+      ]
+    },
+    {
+      name: "Pensamiento Matemático",
+      desc: "Sentido numérico, álgebra, geometría y estadística.",
+      questions: [
+        {q:"Una mochila cuesta $480 y tiene un descuento del 15%. ¿Cuál es el precio final?",o:["$398","$408","$420"],c:1},
+        {q:"¿Cuál es el resultado de 3/4 + 2/5 ?",o:["23/20","7/9","5/20"],c:0},
+        {q:"Un automóvil recorre 180 km con 15 litros de gasolina. ¿Cuántos kilómetros recorrerá con 20 litros, manteniendo el mismo rendimiento?",o:["220 km","240 km","260 km"],c:1},
+        {q:"¿Cuál es el 30% de 250?",o:["70","75","80"],c:1},
+        {q:"Una caja contiene 48 lápices que se repartirán en partes iguales entre 6 estudiantes. ¿Cuántos recibirá cada uno?",o:["6","8","10"],c:1},
+        {q:"Resuelve la ecuación:  3x + 7 = 22",o:["3","5","7"],c:1},
+        {q:"Si 2x − 4 = 10, el valor de x es:",o:["5","6","7"],c:2},
+        {q:"El doble de un número más 9 es igual a 21. ¿Cuál es el número?",o:["5","6","7"],c:0},
+        {q:"Resuelve:  5x − 8 = 17",o:["3","4","5"],c:2},
+        {q:"La suma de un número y 14 es 31. ¿Cuál es ese número?",o:["15","16","17"],c:2},
+        {q:"Un rectángulo tiene una base de 9 cm y una altura de 6 cm. ¿Cuál es su área?",o:["45 cm²","54 cm²","60 cm²"],c:1},
+        {q:"Un cuadrado tiene lados de 8 cm. ¿Cuál es su perímetro?",o:["24 cm","30 cm","32 cm"],c:2},
+        {q:"Un triángulo tiene una base de 12 cm y una altura de 5 cm. ¿Cuál es su área?",o:["30 cm²","34 cm²","60 cm²"],c:0},
+        {q:"¿Cuánto mide cada ángulo interior de un triángulo equilátero?",o:["45°","60°","90°"],c:1},
+        {q:"Un círculo tiene un radio de 7 cm. ¿Cuál es su diámetro?",o:["7 cm","14 cm","21 cm"],c:1},
+        {q:"Calcula la media de los números: 8, 10, 12, 14, 16",o:["11","12","13"],c:1},
+        {q:"¿Cuál es la mediana del conjunto? 5, 7, 9, 11, 13",o:["7","9","11"],c:1},
+        {q:"En una encuesta, los resultados fueron: Rojo: 12 votos, Azul: 18 votos, Verde: 10 votos. ¿Cuál es la moda?",o:["Rojo","Azul","Verde"],c:1},
+        {q:"La estatura promedio de cuatro estudiantes es 160 cm. Si tres de ellos miden 155 cm, 160 cm y 165 cm, ¿cuánto mide el cuarto estudiante?",o:["155 cm","160 cm","165 cm"],c:1},
+        {q:"Se registraron las siguientes calificaciones: 7, 8, 8, 9, 10, 8. ¿Cuál es la moda?",o:["7","8","9"],c:1}
+      ]
+    },
+    {
+      name: "Pensamiento Científico",
+      desc: "Método científico, biología y fenómenos físicos y químicos.",
+      questions: [
+        {q:"Un estudiante observa que una planta colocada cerca de una ventana crece más rápido que otra ubicada en un lugar oscuro. ¿Cuál sería una hipótesis adecuada?",o:["Todas las plantas crecen a la misma velocidad.","La cantidad de luz influye en el crecimiento de las plantas.","Las plantas no necesitan luz para desarrollarse."],c:1},
+        {q:"En un experimento para determinar el efecto del agua en la germinación de semillas, ¿cuál es la variable independiente?",o:["El número de semillas que germinan.","La cantidad de agua suministrada.","El tiempo que dura el experimento."],c:1},
+        {q:"¿Cuál es el propósito principal de repetir varias veces un experimento científico?",o:["Reducir costos y materiales.","Confirmar que los resultados sean confiables.","Obtener siempre el mismo resultado esperado."],c:1},
+        {q:"Después de realizar un experimento, un investigador organiza los datos en una tabla y elabora una gráfica. ¿Qué etapa del método científico está desarrollando?",o:["Análisis e interpretación de resultados.","Formulación de hipótesis.","Observación del fenómeno."],c:0},
+        {q:"¿Cuál de las siguientes acciones corresponde a una observación y no a una inferencia?",o:["La sustancia cambió de color a azul después de mezclarla.","El cambio de color demuestra que ocurrió una reacción peligrosa.","La mezcla produjo un compuesto completamente nuevo."],c:0},
+        {q:"¿Cuál es la función principal de la fotosíntesis?",o:["Transformar la energía solar en energía química almacenada en glucosa.","Consumir oxígeno para obtener energía.","Eliminar dióxido de carbono del organismo."],c:0},
+        {q:"¿Qué estructura celular contiene la información genética hereditaria?",o:["Membrana celular.","Núcleo.","Citoplasma."],c:1},
+        {q:"En una cadena alimenticia, los organismos productores son aquellos que:",o:["Se alimentan de otros seres vivos.","Fabrican su propio alimento.","Descomponen materia orgánica."],c:1},
+        {q:"¿Cuál de las siguientes enfermedades es causada por un virus?",o:["Influenza.","Tuberculosis.","Tétanos."],c:0},
+        {q:"Cuando una persona realiza ejercicio intenso, el sistema respiratorio aumenta su actividad principalmente para:",o:["Reducir la temperatura corporal.","Suministrar más oxígeno a las células.","Disminuir la circulación sanguínea."],c:1},
+        {q:"¿Cuál de los siguientes cambios corresponde a un fenómeno físico?",o:["La oxidación de un clavo.","La combustión de un trozo de papel.","La fusión de un cubo de hielo."],c:2},
+        {q:"Cuando una pelota es lanzada hacia arriba, disminuye su velocidad porque:",o:["La gravedad ejerce una fuerza en sentido contrario al movimiento.","La masa de la pelota desaparece gradualmente.","El aire elimina totalmente la energía del objeto."],c:0},
+        {q:"¿Qué ocurre con el agua cuando alcanza su punto de ebullición?",o:["Se convierte en hielo.","Cambia del estado líquido al gaseoso.","Desaparece porque pierde su masa."],c:1},
+        {q:"¿Cuál de las siguientes situaciones representa una reacción química?",o:["Cortar una hoja de papel.","Disolver azúcar en agua.","Cocinar un huevo."],c:2},
+        {q:"¿Por qué los objetos metálicos suelen sentirse más fríos que los de madera cuando ambos están a la misma temperatura ambiente?",o:["Porque los metales producen frío.","Porque los metales transfieren el calor con mayor rapidez.","Porque la madera siempre está más caliente que el metal."],c:1}
+      ]
+    },
+    {
+      name: "Inglés",
+      desc: "Reading comprehension, grammar and vocabulary (A2/B1).",
+      passage: {
+        title: "Reading",
+        paragraphs: [
+          "Laura is a high school student who lives in a small city. Every morning, she wakes up at 6:00 a.m. and rides her bicycle to school. She likes science and English because she wants to study engineering in the future.",
+          "Last month, her school organized an environmental campaign. Laura and her classmates collected plastic bottles and planted trees in a nearby park. They also prepared posters to teach people about recycling.",
+          "Laura believes that small actions can make a big difference. She thinks that if more people work together, cities can become cleaner and healthier places to live."
+        ]
+      },
+      questions: [
+        {q:"Why does Laura like science and English?",o:["Because they are easy subjects.","Because she wants to become an engineer.","Because her friends like them."],c:1},
+        {q:"What did Laura and her classmates do during the environmental campaign?",o:["They cleaned the beach and painted buildings.","They collected plastic bottles and planted trees.","They organized a sports competition."],c:1},
+        {q:"According to the text, what does Laura think about small actions?",o:["They are not important.","They can create positive changes.","They only help schools."],c:1},
+        {q:"The word \"nearby\" in the text refers to a place that is:",o:["Far away.","Close.","Dangerous."],c:1},
+        {q:"What is the main idea of the text?",o:["Laura's daily routine and her interest in helping the environment.","The advantages of riding a bicycle.","The history of Laura's school."],c:0},
+        {q:"Choose the correct sentence.",o:["She go to school by bicycle every day.","She goes to school by bicycle every day.","She going to school by bicycle every day."],c:1},
+        {q:"Complete the sentence.  «My brother ____ soccer every weekend.»",o:["play","plays","playing"],c:1},
+        {q:"Choose the best option to complete the conversation.  «—How often do you study English? — ____»",o:["Three years ago.","Twice a week.","In the library."],c:1},
+        {q:"Which sentence is written correctly?",o:["There are many students in the classroom.","There is many students in the classroom.","There many students are in the classroom."],c:0},
+        {q:"Complete the sentence with the correct option.  «If it rains tomorrow, we ____ at home.»",o:["stay","stayed","will stay"],c:2}
+      ]
+    }
+  ]
+};
+
+const EXAM2 = {
+  id:"p2", title:"Examen — Nivel Medio",
+  sections: [
+    {
+      name: "Comprensión Lectora",
+      passage: {
+        title: "Texto 1. El uso de drones en la agricultura",
+        paragraphs: [
+          "En los últimos años, el empleo de drones en la agricultura ha aumentado debido a su capacidad para recopilar información de grandes extensiones de terreno en poco tiempo. Estos dispositivos pueden tomar fotografías aéreas, medir la humedad del suelo e identificar zonas donde los cultivos presentan enfermedades o falta de nutrientes.",
+          "Anteriormente, estas tareas requerían recorridos largos y una gran cantidad de trabajadores. Actualmente, las imágenes obtenidas por los drones pueden analizarse mediante programas informáticos que generan mapas detallados del estado de los sembradíos. Con esta información, los productores deciden dónde aplicar fertilizantes o realizar riegos adicionales.",
+          "Sin embargo, algunos especialistas señalan que esta tecnología no reemplaza por completo la experiencia de los agricultores. Los datos obtenidos deben interpretarse correctamente y combinarse con el conocimiento sobre el clima, las características del suelo y el comportamiento de cada cultivo.",
+          "Diversos estudios indican que el uso adecuado de estas herramientas puede reducir el desperdicio de agua y de productos químicos, además de mejorar el rendimiento de las cosechas."
+        ]
+      },
+      questions: [
+        {q:"¿Cuál es el propósito principal del texto?",o:["Narrar la historia de la invención de los drones.","Informar sobre algunas aplicaciones de los drones en la agricultura.","Convencer a los agricultores de abandonar los métodos tradicionales."],c:1},
+        {q:"Según el texto, una función de los drones es:",o:["Sustituir completamente el trabajo humano.","Identificar problemas en los cultivos.","Fabricar fertilizantes para el campo."],c:1},
+        {q:"¿Por qué el autor menciona la experiencia de los agricultores?",o:["Para indicar que la tecnología necesita complementarse con el conocimiento humano.","Para demostrar que los drones son innecesarios.","Para explicar cómo se construyen los drones."],c:0},
+        {q:"¿Cuál de las siguientes ideas puede inferirse del texto?",o:["El uso de drones puede contribuir a un aprovechamiento más eficiente de los recursos.","Todos los agricultores utilizan drones actualmente.","Los drones funcionan sin necesidad de programas informáticos."],c:0},
+        {q:"¿Cuál sería el mejor título para el texto?",o:["\"La desaparición de la agricultura tradicional\"","\"Tecnología aérea para mejorar la producción agrícola\"","\"La historia de los mapas digitales\""],c:1},
+        {q:"[Texto 2 · La formación de las cuevas] ¿Cómo inicia el proceso de formación de muchas cuevas?",o:["Con el movimiento de las placas tectónicas.","Con la acción del agua ligeramente ácida sobre ciertas rocas.","Con la acumulación de arena transportada por el viento."],c:1},
+        {q:"Según el texto, las estalactitas se forman cuando:",o:["Los minerales se depositan desde el techo de la cueva.","El agua destruye completamente las rocas.","El suelo absorbe toda la humedad."],c:0},
+        {q:"¿Qué problema relacionado con las actividades humanas menciona el texto?",o:["La disminución de las lluvias.","El exceso de producción agrícola.","La contaminación y el turismo descontrolado."],c:2},
+        {q:"¿Cuál es la intención del último párrafo?",o:["Explicar por qué existen programas de conservación de cuevas.","Describir el origen de las montañas.","Narrar una expedición científica."],c:0},
+        {q:"A partir del contenido del texto, se puede concluir que:",o:["La formación y conservación de las cuevas depende de procesos naturales que pueden verse afectados por la actividad humana.","Todas las cuevas tienen el mismo tamaño y antigüedad.","Las cuevas dejan de formarse cuando aparecen las estalagmitas."],c:0}
+      ],
+      passage2: {
+        title: "Texto 2. La formación de las cuevas",
+        paragraphs: [
+          "Muchas cuevas se forman cuando el agua de lluvia atraviesa capas de suelo y absorbe pequeñas cantidades de dióxido de carbono. Este proceso produce una solución ligeramente ácida capaz de disolver ciertas rocas, especialmente las que contienen carbonato de calcio.",
+          "A lo largo de miles de años, el agua circula por pequeñas grietas que poco a poco se hacen más grandes hasta convertirse en túneles y cavernas. En algunos casos, el agua que gotea desde el techo deja depósitos minerales que forman estalactitas, mientras que los minerales acumulados sobre el suelo originan estalagmitas.",
+          "Aunque este fenómeno ocurre de manera natural, las actividades humanas pueden afectar estos ecosistemas. La contaminación del agua y el turismo descontrolado pueden alterar las condiciones necesarias para su conservación.",
+          "Por esta razón, muchos sitios con cuevas importantes cuentan con programas de protección que buscan conservar sus características geológicas y biológicas."
+        ],
+        beforeIndex: 5
+      }
+    },
+    {
+      name: "Redacción Indirecta",
+      desc: "Ortografía, puntuación, concordancia, cohesión y coherencia (nivel medio-alto).",
+      questions: [
+        {q:"¿Cuál oración presenta una concordancia gramatical correcta?",o:["La mayoría de los estudiantes entregaron su trabajo a tiempo.","La mayoría de los estudiantes entregó sus trabajos a tiempo.","La mayoría de los estudiantes entregó su trabajo a tiempo."],c:2},
+        {q:"Elige la oración escrita correctamente.",o:["El comité analizó el proyecto e hizo varias observaciones.","El comité analizó el proyecto, e hizo varias observaciones.","El comité analizó él proyecto e hizo varias observaciones."],c:0},
+        {q:"¿Cuál opción emplea adecuadamente los signos de puntuación?",o:["Aunque el informe estaba incompleto, fue entregado a la dirección.","Aunque, el informe estaba incompleto fue entregado a la dirección.","Aunque el informe estaba incompleto fue entregado, a la dirección."],c:0},
+        {q:"Selecciona la oración con ortografía correcta.",o:["La exposición despertó mucho interés entre los asistentes.","La exposición despertó mucho interes entre los asistentes.","La exposisión despertó mucho interés entre los asistentes."],c:0},
+        {q:"¿Cuál oración mantiene una concordancia adecuada entre sujeto y verbo?",o:["El conjunto de medidas buscan reducir el problema.","El conjunto de medidas busca reducir el problema.","El conjunto de medidas buscaron reducir el problema."],c:1},
+        {q:"Completa el texto con el conector más adecuado.  «Los investigadores obtuvieron resultados favorables; ____ decidieron ampliar el estudio.»",o:["por consiguiente","sin embargo","en cambio"],c:0},
+        {q:"Elige la opción que establece una relación de contraste.  «El proyecto era costoso; ____ la comunidad decidió financiarlo.»",o:["por ello","no obstante","además"],c:1},
+        {q:"Completa el párrafo.  «Las lluvias fueron abundantes durante el verano. ____ el nivel de las presas aumentó considerablemente.»",o:["Por esta razón,","A pesar de ello,","Del mismo modo,"],c:0},
+        {q:"¿Qué conector da mayor coherencia al texto?  «El equipo terminó la primera etapa del proyecto. ____ aún faltaba revisar los resultados obtenidos.»",o:["En consecuencia,","Sin embargo,","Por ejemplo,"],c:1},
+        {q:"Selecciona la opción que completa correctamente el enunciado.  «Los alumnos prepararon la presentación con anticipación; ____ pudieron corregir algunos errores antes de exponer.»",o:["de hecho","por lo tanto","en cambio"],c:1},
+        {q:"¿Cuál oración presenta una secuencia lógica adecuada?",o:["Primero se recopilaron los datos; posteriormente, se analizaron los resultados.","Primero se analizaron los resultados; posteriormente, se recopilaron los datos.","Primero se publicaron las conclusiones; posteriormente, se realizó el estudio."],c:0},
+        {q:"Elige la opción que mejora la cohesión del texto.  «La empresa redujo el consumo de energía. También instaló sistemas de reciclaje. ____ obtuvo una certificación ambiental.»",o:["Como resultado,","En contraste,","Aun cuando,"],c:0},
+        {q:"¿Cuál de las siguientes opciones mantiene la coherencia del párrafo?  «El museo amplió sus horarios de atención. Se organizaron visitas guiadas gratuitas. ____ aumentó el número de visitantes.»",o:["Por consiguiente,","A pesar de eso,","En cambio,"],c:0},
+        {q:"Completa el enunciado con la opción más adecuada.  «El investigador revisó varias fuentes de información; ____ evitó incluir datos sin verificar.»",o:["de este modo","mientras tanto","a pesar de ello"],c:0},
+        {q:"Elige la opción que presenta una relación lógica correcta entre las ideas.  «La campaña de vacunación alcanzó una amplia cobertura. ____ disminuyó el número de contagios registrados.»",o:["En consecuencia,","Por el contrario,","Del mismo modo,"],c:0}
+      ]
+    },
+    {
+      name: "Pensamiento Matemático",
+      desc: "Porcentajes, proporcionalidad, probabilidad básica, áreas y perímetros.",
+      questions: [
+        {q:"Una tienda ofrece un descuento del 20% sobre un artículo cuyo precio original es de $750. ¿Cuánto pagará el cliente?",o:["$550","$600","$650"],c:1},
+        {q:"Un estudiante respondió correctamente 36 de 45 preguntas. ¿Qué porcentaje de aciertos obtuvo?",o:["75%","80%","85%"],c:1},
+        {q:"El precio de una bicicleta aumenta de $4,000 a $4,600. ¿Cuál fue el porcentaje de incremento?",o:["10%","15%","20%"],c:1},
+        {q:"Un depósito contiene 500 litros de agua. Si se consume el 18%, ¿cuántos litros quedan?",o:["390","400","410"],c:2},
+        {q:"En una escuela, el 55% de los alumnos son mujeres. Si hay 400 estudiantes, ¿cuántas mujeres hay?",o:["200","220","240"],c:1},
+        {q:"Un trabajador recibe un aumento del 8% sobre un salario de $9,500. ¿Cuál será su nuevo salario?",o:["$10,160","$10,260","$10,360"],c:0},
+        {q:"Se lanza una moneda. ¿Cuál es la probabilidad de obtener águila?",o:["1/4","1/2","3/4"],c:1},
+        {q:"En una bolsa hay 5 canicas rojas y 7 azules. Si se extrae una al azar, ¿cuál es la probabilidad de obtener una roja?",o:["5/12","7/12","1/2"],c:0},
+        {q:"Se lanza un dado de seis caras. ¿Cuál es la probabilidad de obtener un número mayor que 4?",o:["1/3","1/2","2/3"],c:0},
+        {q:"Una caja contiene 4 focos buenos y 1 defectuoso. Si se toma uno al azar, ¿cuál es la probabilidad de que funcione?",o:["1/5","4/5","3/5"],c:1},
+        {q:"En un grupo hay 8 niñas y 12 niños. Si se selecciona una persona al azar, ¿cuál es la probabilidad de elegir una niña?",o:["2/5","3/5","4/5"],c:0},
+        {q:"Se extrae una carta de una baraja de 52 cartas. ¿Cuál es la probabilidad de obtener un rey?",o:["1/13","1/4","4/13"],c:0},
+        {q:"Un terreno rectangular mide 15 m de largo y 8 m de ancho. ¿Cuál es su perímetro?",o:["46 m","92 m","120 m"],c:0},
+        {q:"Un jardín cuadrado tiene lados de 11 m. ¿Cuál es su área?",o:["44 m²","121 m²","242 m²"],c:1},
+        {q:"Un triángulo tiene una base de 18 cm y una altura de 10 cm. ¿Cuál es su área?",o:["90 cm²","180 cm²","140 cm²"],c:0},
+        {q:"Un rectángulo tiene un área de 72 cm² y una base de 9 cm. ¿Cuánto mide su altura?",o:["6 cm","7 cm","8 cm"],c:2},
+        {q:"Un parque circular tiene un radio de 5 m. Considerando π≈3.14, ¿cuál es aproximadamente su diámetro?",o:["5 m","10 m","15 m"],c:1},
+        {q:"El perímetro de un cuadrado es de 36 cm. ¿Cuánto mide cada lado?",o:["8 cm","9 cm","10 cm"],c:1},
+        {q:"Una familia destina el 25% de sus ingresos mensuales al ahorro. Si gana $18,000 al mes, ¿cuánto ahorra?",o:["$4,000","$4,500","$5,000"],c:1},
+        {q:"Una rifa tiene 200 boletos y solo uno es ganador. Si una persona compra 5 boletos, ¿cuál es la probabilidad de ganar?",o:["1/20","1/40","1/50"],c:1}
+      ]
+    },
+    {
+      name: "Pensamiento Científico",
+      desc: "Interpretación de gráficas científicas, ecosistemas, salud y ambiente.",
+      questions: [
+        {q:"[Crecimiento de una planta — Altura por semana: S1=5 cm, S2=8 cm, S3=12 cm, S4=15 cm, S5=17 cm] ¿En qué periodo ocurrió el mayor crecimiento de la planta?",o:["Entre las semanas 1 y 2.","Entre las semanas 2 y 3.","Entre las semanas 4 y 5."],c:1},
+        {q:"¿Cuál era aproximadamente la altura de la planta en la semana 4?",o:["12 cm","15 cm","17 cm"],c:1},
+        {q:"Si la tendencia observada continuara de manera similar, ¿qué se podría esperar para la semana siguiente?",o:["Que la planta disminuya su tamaño.","Que la planta continúe creciendo.","Que la planta alcance exactamente 30 cm."],c:1},
+        {q:"[Consumo diario de agua de una familia: Lun=180 L, Mar=200 L, Mié=190 L, Jue=220 L, Vie=210 L] ¿Qué día se registró el mayor consumo de agua?",o:["Martes.","Jueves.","Viernes."],c:1},
+        {q:"¿Cuál es una conclusión razonable a partir de la gráfica?",o:["El consumo diario fue exactamente igual todos los días.","Hubo variaciones en el consumo de agua durante la semana.","El consumo disminuyó continuamente."],c:1},
+        {q:"¿Cuál es la función principal de los descomponedores en un ecosistema?",o:["Producir alimento mediante fotosíntesis.","Transformar la materia orgánica en sustancias reutilizables.","Capturar la energía solar para otros organismos."],c:1},
+        {q:"Si desaparecieran los productores de una cadena alimenticia, el efecto más probable sería:",o:["El aumento inmediato de los consumidores.","La disminución progresiva de las demás poblaciones.","La desaparición exclusiva de los descomponedores."],c:1},
+        {q:"¿Cuál de las siguientes acciones favorece la conservación de la biodiversidad?",o:["Introducir especies exóticas en cualquier ecosistema.","Reducir la tala ilegal y proteger áreas naturales.","Incrementar la contaminación de ríos y lagos."],c:1},
+        {q:"¿Qué factor corresponde a un componente abiótico de un ecosistema?",o:["Hongos.","Árboles.","Temperatura."],c:2},
+        {q:"Cuando una especie ocupa el lugar de otra después de una alteración ambiental, ocurre un proceso relacionado con:",o:["La sucesión ecológica.","La evaporación.","La fermentación."],c:0},
+        {q:"¿Cuál es una medida efectiva para prevenir enfermedades infecciosas?",o:["Lavarse las manos con frecuencia.","Consumir únicamente bebidas azucaradas.","Evitar toda actividad física."],c:0},
+        {q:"El uso excesivo de antibióticos sin supervisión médica puede provocar:",o:["Resistencia de algunas bacterias a los medicamentos.","La eliminación de todos los microorganismos.","El fortalecimiento permanente del sistema inmunológico."],c:0},
+        {q:"¿Por qué es importante mantener una alimentación equilibrada?",o:["Porque proporciona los nutrientes necesarios para el funcionamiento del organismo.","Porque elimina la necesidad de realizar ejercicio.","Porque evita por completo cualquier enfermedad."],c:0},
+        {q:"¿Qué consecuencia ambiental puede tener la contaminación de un río?",o:["El aumento inmediato de todas las especies acuáticas.","La alteración de las cadenas alimenticias del ecosistema.","La transformación del agua en agua potable."],c:1},
+        {q:"Un programa de vacunación busca principalmente:",o:["Incrementar el número de microorganismos en el ambiente.","Favorecer la protección de la población contra ciertas enfermedades.","Sustituir los hábitos de higiene personal."],c:1}
+      ]
+    },
+    {
+      name: "Inglés",
+      desc: "Reading comprehension, grammar and vocabulary (A2/B1).",
+      passage: {
+        title: "Reading — A School Science Fair",
+        paragraphs: [
+          "Last Friday, students from Green Valley High School participated in a science fair. They worked in teams and prepared different projects about the environment, technology, and health.",
+          "One group built a small machine that collected rainwater for gardening. Another team designed a mobile application to remind people to recycle plastic and paper. During the event, teachers and parents visited the projects and asked many questions.",
+          "At the end of the day, the judges selected the rainwater project as the winner because it was practical and could help the community save water. The students were happy because they learned that simple ideas can solve everyday problems."
+        ]
+      },
+      questions: [
+        {q:"What was the main purpose of the science fair?",o:["To organize a sports competition.","To present different student projects.","To celebrate the end of the school year."],c:1},
+        {q:"What did one group build?",o:["A recycling factory.","A machine to collect rainwater.","A new school garden."],c:1},
+        {q:"Who visited the projects?",o:["Only the students.","Teachers and parents.","Scientists from other countries."],c:1},
+        {q:"Why did the rainwater project win?",o:["Because it was the most expensive.","Because it could help save water.","Because it used advanced computers."],c:1},
+        {q:"What can be inferred from the text?",o:["Students can contribute solutions to community problems.","Only technology projects are important.","The science fair happens every month."],c:0},
+        {q:"Complete the sentence.  «My sister ____ breakfast at 7:00 every morning.»",o:["have","has","having"],c:1},
+        {q:"Choose the correct option.  «They ____ to the museum last Saturday.»",o:["go","went","gone"],c:1},
+        {q:"Complete the sentence.  «There ____ a book and two pencils on the desk.»",o:["is","are","be"],c:0},
+        {q:"Choose the correct word.  «I need an umbrella because it is ____.»",o:["raining","rain","rained"],c:0},
+        {q:"Complete the sentence.  «My father is a doctor. ____ works at a hospital.»",o:["He","She","It"],c:0},
+        {q:"Choose the correct option.  «We ____ television when the lights went out.»",o:["watched","were watching","watch"],c:1},
+        {q:"Complete the sentence.  «This exercise is ____ than the previous one.»",o:["easy","easiest","easier"],c:2},
+        {q:"Choose the correct answer.  «I have lived in this city ____ five years.»",o:["for","since","from"],c:0},
+        {q:"Complete the dialogue.  «—Can you help me with my homework? —Yes, I ____.»",o:["can","do","am"],c:0},
+        {q:"Choose the correct option.  «If I have enough money, I ____ a new bicycle.»",o:["buy","will buy","bought"],c:1},
+        {q:"Complete the sentence.  «My friends enjoy ____ soccer after school.»",o:["play","playing","played"],c:1},
+        {q:"Choose the correct word.  «The supermarket is ____ the bank and the pharmacy.»",o:["between","under","behind of"],c:0},
+        {q:"Complete the sentence.  «You ____ wear a helmet when riding a motorcycle.»",o:["should","should to","shoulds"],c:0},
+        {q:"Choose the correct option.  «How ____ oranges do you need?»",o:["much","many","any"],c:1},
+        {q:"Complete the sentence.  «Yesterday, we ____ dinner at a new restaurant.»",o:["have","had","has"],c:1}
+      ]
+    }
+  ]
+};
+
+const EXAM3 = {
+  id:"p3", title:"Examen — Nivel Avanzado",
+  sections: [
+    {
+      name: "Comprensión Lectora",
+      passage: {
+        title: "Texto: El desafío de almacenar energía renovable",
+        paragraphs: [
+          "Durante las últimas décadas, el desarrollo de fuentes de energía renovable ha crecido con rapidez debido a la necesidad de reducir las emisiones de gases de efecto invernadero. Sin embargo, uno de los principales desafíos técnicos no consiste únicamente en producir electricidad mediante paneles solares o aerogeneradores, sino en almacenarla de manera eficiente para utilizarla cuando las condiciones ambientales dejan de ser favorables.",
+          "La generación solar depende de la intensidad de la radiación y la eólica de la velocidad del viento. Como ambos factores cambian constantemente, la cantidad de energía disponible puede variar incluso a lo largo de un mismo día. Esta característica obliga a los sistemas eléctricos a mantener mecanismos capaces de compensar las fluctuaciones entre la oferta y la demanda.",
+          "Actualmente, las baterías de gran capacidad representan una de las soluciones más conocidas, aunque su fabricación requiere minerales cuya extracción implica costos económicos y ambientales. Por esta razón, diversos grupos de investigación exploran alternativas como el almacenamiento mediante hidrógeno, el bombeo hidráulico o el aprovechamiento de materiales capaces de conservar energía térmica durante largos periodos.",
+          "No obstante, algunos especialistas advierten que el debate sobre el almacenamiento energético suele simplificarse. Consideran que ninguna tecnología resolverá por sí sola el problema y que la estabilidad de los sistemas eléctricos dependerá de una combinación de estrategias: mejorar las redes de distribución, diversificar las fuentes de generación, optimizar el consumo y desarrollar nuevos métodos de almacenamiento.",
+          "Desde esta perspectiva, el éxito de la transición energética no radicaría exclusivamente en reemplazar combustibles fósiles por tecnologías renovables, sino en diseñar sistemas capaces de adaptarse a condiciones cambiantes sin comprometer el suministro de electricidad. En consecuencia, el reto es tanto tecnológico como organizacional, pues involucra decisiones científicas, económicas y sociales."
+        ]
+      },
+      questions: [
+        {q:"¿Cuál es la idea principal del texto?",o:["La energía solar es más eficiente que la energía eólica.","El almacenamiento de energía es un desafío central para la transición hacia fuentes renovables.","La extracción de minerales debe prohibirse en todos los países."],c:1},
+        {q:"¿Por qué el autor afirma que la generación renovable presenta dificultades para los sistemas eléctricos?",o:["Porque la producción de energía depende de factores ambientales variables.","Porque los paneles solares y aerogeneradores son tecnologías obsoletas.","Porque la electricidad no puede almacenarse de ninguna forma."],c:0},
+        {q:"La expresión \"compensar las fluctuaciones entre la oferta y la demanda\" se refiere a la necesidad de:",o:["Incrementar el precio de la electricidad cuando hay poco viento.","Mantener el equilibrio entre la energía disponible y la energía requerida.","Sustituir completamente las fuentes renovables por combustibles fósiles."],c:1},
+        {q:"¿Qué función cumple el tercer párrafo dentro de la estructura del texto?",o:["Presentar ejemplos de alternativas para resolver el problema planteado.","Contradecir las ideas desarrolladas anteriormente.","Explicar el origen histórico de las energías renovables."],c:0},
+        {q:"A partir del texto, ¿qué puede inferirse sobre las baterías de gran capacidad?",o:["Constituyen una solución útil, pero no están exentas de limitaciones.","Son una tecnología que ha dejado de utilizarse.","Eliminan por completo los problemas ambientales asociados a la energía."],c:0},
+        {q:"¿Cuál de las siguientes afirmaciones coincide con la postura de los especialistas mencionados en el cuarto párrafo?",o:["Una sola innovación tecnológica resolverá el problema energético.","La estabilidad del sistema requiere diversas estrategias complementarias.","El almacenamiento de energía es un tema secundario."],c:1},
+        {q:"¿Qué relación lógica existe entre el cuarto y el quinto párrafo?",o:["El cuarto desarrolla una postura y el quinto amplía sus implicaciones.","El cuarto presenta una narración y el quinto cambia a una descripción.","El cuarto enumera datos estadísticos y el quinto los refuta."],c:0},
+        {q:"¿Cuál de las siguientes opciones resume mejor la intención comunicativa del autor?",o:["Informar y analizar un problema científico-tecnológico desde distintas perspectivas.","Convencer al lector de invertir en empresas de energía renovable.","Relatar una experiencia personal relacionada con el uso de paneles solares."],c:0},
+        {q:"Si se eliminara el último párrafo, el texto perdería principalmente:",o:["La explicación de cómo funcionan los paneles solares.","La conclusión que integra las dimensiones científica, económica y social del problema.","La descripción de las baterías de almacenamiento."],c:1},
+        {q:"¿Cuál de las siguientes afirmaciones está mejor sustentada por el contenido del texto?",o:["El futuro de las energías renovables depende exclusivamente del desarrollo de baterías más grandes.","La transición energética implica resolver problemas técnicos y también desafíos de organización y planeación.","Las fuentes renovables producen energía de manera constante durante todo el año."],c:1}
+      ]
+    },
+    {
+      name: "Redacción Indirecta",
+      desc: "Concordancia, conectores lógicos, cohesión avanzada y relaciones de causa, consecuencia, concesión, condición y oposición.",
+      questions: [
+        {q:"¿Cuál oración presenta una concordancia correcta?",o:["Un conjunto de propuestas fueron presentadas al comité.","Un conjunto de propuestas fue presentado al comité.","Un conjunto de propuestas fueron presentado al comité."],c:1},
+        {q:"Elige la oración correctamente escrita.",o:["Tanto el director como los coordinadores aprobaron el proyecto.","Tanto el director como los coordinadores aprobó el proyecto.","Tanto el director como los coordinadores aprobarón el proyecto."],c:0},
+        {q:"¿Cuál opción presenta una concordancia adecuada?",o:["La falta de recursos y de personal dificulta la operación del programa.","La falta de recursos y de personal dificultan la operación del programa.","La falta de recursos y de personal dificulta las operaciones del programa."],c:0},
+        {q:"Selecciona la oración escrita correctamente.",o:["Hubo varias personas que manifestaron su desacuerdo.","Hubieron varias personas que manifestaron su desacuerdo.","Hubieron varias personas que manifestaron sus desacuerdos."],c:0},
+        {q:"¿Cuál enunciado mantiene una relación gramatical correcta?",o:["Cada uno de los participantes entregaron su informe.","Cada uno de los participantes entregó su informe.","Cada uno de los participantes entregó sus informes."],c:1},
+        {q:"Completa el texto.  «Los resultados preliminares fueron favorables; ____ los investigadores decidieron ampliar la muestra para obtener mayor certeza.»",o:["sin embargo","por ello","en contraste"],c:1},
+        {q:"Elige el conector que expresa una relación concesiva.  «El procedimiento implicaba mayores costos; ____ la empresa decidió implementarlo.»",o:["además","no obstante","por consiguiente"],c:1},
+        {q:"Completa el párrafo.  «La sequía afectó gravemente la producción agrícola. ____ las autoridades implementaron medidas de apoyo para los productores.»",o:["En consecuencia,","Del mismo modo,","En cambio,"],c:0},
+        {q:"¿Qué conector establece una relación de condición?  «____ se respeten las normas de seguridad, el proyecto podrá continuar.»",o:["Aunque","Siempre que","Puesto que"],c:1},
+        {q:"Elige la opción que proporciona mayor coherencia al texto.  «El informe contiene datos suficientes para emitir una conclusión; ____ será necesario verificar la confiabilidad de las fuentes utilizadas.»",o:["por tanto","aun así","de igual manera"],c:1},
+        {q:"¿Cuál opción organiza lógicamente las ideas?",o:["Se analizaron los resultados; posteriormente, se recopilaron los datos y finalmente se diseñó el experimento.","Se diseñó el experimento; después, se recopilaron los datos y, por último, se analizaron los resultados.","Se publicaron las conclusiones; luego se diseñó el experimento y finalmente se obtuvieron los datos."],c:1},
+        {q:"Elige el conector más adecuado.  «La evidencia disponible respalda la hipótesis inicial; ____ todavía no es posible considerarla definitiva.»",o:["por añadidura","sin embargo","por esta razón"],c:1},
+        {q:"Completa el texto.  «La empresa redujo el consumo de energía y optimizó sus procesos productivos. ____ disminuyó sus costos de operación.»",o:["En consecuencia,","A pesar de ello,","Mientras tanto,"],c:0},
+        {q:"¿Cuál opción mantiene la coherencia argumentativa?  «El estudio fue realizado con una muestra limitada. ____ sus resultados deben interpretarse con cautela.»",o:["Por ello,","Asimismo,","En efecto,"],c:0},
+        {q:"Elige el enunciado que presenta la relación lógica más precisa.  «La vacuna mostró un alto nivel de efectividad en los ensayos clínicos; ____ las autoridades sanitarias autorizaron su aplicación.»",o:["en consecuencia","por el contrario","de manera simultánea"],c:0}
+      ]
+    },
+    {
+      name: "Pensamiento Matemático",
+      desc: "Porcentajes encadenados, probabilidad razonada, áreas y perímetros con distractores cercanos.",
+      questions: [
+        {q:"Una computadora tiene un descuento del 15% sobre un precio de $12,000. Después del descuento se aplica un impuesto del 8%. ¿Cuál es el precio final aproximado?",o:["$11,016","$11,220","$11,400"],c:0},
+        {q:"El precio de un artículo aumenta 20% en enero y disminuye 20% en febrero. Comparado con el precio original, el artículo:",o:["Queda igual.","Disminuye 4%.","Aumenta 4%."],c:1},
+        {q:"Una fábrica produce 2,400 piezas. El 12% presenta defectos y de las restantes se vende el 75%. ¿Cuántas piezas se venden?",o:["1,584","1,680","1,760"],c:0},
+        {q:"Un alumno respondió correctamente el 70% de un examen de 80 reactivos. Si necesita alcanzar el 75%, ¿cuántas respuestas correctas adicionales requeriría?",o:["2","4","6"],c:1},
+        {q:"Una población de 18,000 habitantes crece un 5% en un año. ¿Cuál será la población al finalizar ese periodo?",o:["18,500","18,900","19,000"],c:1},
+        {q:"Un comerciante compra un producto en $450 y desea obtener una ganancia del 30% sobre el costo. ¿En cuánto debe venderlo?",o:["$565","$585","$600"],c:1},
+        {q:"En una bolsa hay 6 esferas rojas, 5 verdes y 4 azules. ¿Cuál es la probabilidad de extraer una esfera que no sea azul?",o:["4/15","11/15","3/5"],c:1},
+        {q:"Se lanzan dos monedas. ¿Cuál es la probabilidad de obtener exactamente una águila?",o:["1/4","1/2","3/4"],c:1},
+        {q:"Se lanza un dado. ¿Cuál es la probabilidad de obtener un número primo?",o:["1/3","1/2","2/3"],c:1},
+        {q:"En una caja hay 10 focos, de los cuales 3 están defectuosos. Si se toma uno al azar, ¿cuál es la probabilidad de que funcione correctamente?",o:["3/10","7/10","8/10"],c:1},
+        {q:"Una urna contiene 8 tarjetas numeradas del 1 al 8. ¿Cuál es la probabilidad de obtener un número múltiplo de 2 o de 3?",o:["3/8","5/8","6/8"],c:1},
+        {q:"En un grupo hay 14 mujeres y 10 hombres. Si se seleccionan al azar, ¿cuál es la probabilidad de que la primera persona elegida sea hombre?",o:["5/12","7/12","10/24"],c:2},
+        {q:"Un terreno rectangular mide 18 m de largo y 14 m de ancho. Alrededor se construirá una cerca. ¿Cuántos metros de cerca se necesitan?",o:["64 m","72 m","252 m"],c:0},
+        {q:"Una habitación cuadrada tiene un área de 196 m². ¿Cuál es el perímetro de la habitación?",o:["28 m","56 m","196 m"],c:1},
+        {q:"Un triángulo tiene una base de 24 cm y una altura equivalente a la mitad de la base. ¿Cuál es su área?",o:["144 cm²","288 cm²","192 cm²"],c:0},
+        {q:"Un jardín circular tiene un diámetro de 14 m. Utilizando π≈3.14, ¿cuál es aproximadamente su área?",o:["98.0 m²","153.9 m²","307.7 m²"],c:1},
+        {q:"El perímetro de un rectángulo es 50 cm. Si su largo mide 15 cm, ¿cuál es su área?",o:["150 cm²","140 cm²","125 cm²"],c:0},
+        {q:"Un depósito está lleno al 80% de su capacidad de 2,500 litros. Si se extraen 600 litros, ¿qué porcentaje de la capacidad total queda almacenado?",o:["52%","56%","60%"],c:1},
+        {q:"En una rifa se venden 500 boletos. Ana compra 8 y Luis compra 12. ¿Cuál es la probabilidad de que el ganador sea alguno de ellos?",o:["1/25","1/20","3/50"],c:0},
+        {q:"Un comerciante aplica dos descuentos sucesivos del 10% a un producto de $2,000. ¿Cuál será el precio final?",o:["$1,620","$1,640","$1,800"],c:0}
+      ]
+    },
+    {
+      name: "Pensamiento Científico",
+      desc: "Interpretación de tablas, análisis de tendencias, ecosistemas, salud pública e inferencias basadas en evidencia.",
+      questions: [
+        {q:"[Población bacteriana — Tiempo (h): bacterias → 0h:500, 2h:900, 4h:1,600, 6h:2,900, 8h:5,100] ¿En qué intervalo ocurrió el mayor incremento en el número de bacterias?",o:["Entre 0 y 2 horas.","Entre 4 y 6 horas.","Entre 6 y 8 horas."],c:2},
+        {q:"Con base en los datos anteriores, ¿cuál afirmación está mejor sustentada?",o:["La población aumenta a una tasa constante.","La velocidad de crecimiento tiende a incrementarse.","La población dejará de crecer después de 8 horas."],c:1},
+        {q:"Si un investigador concluye que el crecimiento depende de las condiciones del medio de cultivo, esa afirmación corresponde a una:",o:["Observación directa.","Inferencia basada en los datos.","Variable controlada."],c:1},
+        {q:"[Oxígeno disuelto en un lago — Zona: mg/L → A:8.5, B:7.8, C:5.2, D:3.9] ¿En qué zona sería más probable encontrar organismos sensibles a la falta de oxígeno?",o:["Zona A.","Zona C.","Zona D."],c:0},
+        {q:"¿Cuál hipótesis es más razonable a partir de la información del lago?",o:["La disminución del oxígeno podría afectar a algunas especies acuáticas.","Todas las zonas presentan las mismas condiciones ambientales.","El oxígeno disuelto no influye en los ecosistemas acuáticos."],c:0},
+        {q:"En una cadena alimenticia, la disminución drástica de los depredadores puede ocasionar:",o:["El aumento excesivo de algunas poblaciones de presas.","La desaparición inmediata de los productores.","La eliminación de los factores abióticos."],c:0},
+        {q:"¿Cuál situación representa una alteración del equilibrio ecológico?",o:["La migración estacional de aves.","La introducción de una especie invasora que desplaza a las nativas.","La reproducción normal de una población."],c:1},
+        {q:"¿Qué característica distingue a un ecosistema con alta biodiversidad?",o:["Posee pocas especies dominantes.","Presenta una gran variedad de organismos y relaciones ecológicas.","Depende exclusivamente de una cadena alimenticia."],c:1},
+        {q:"Una disminución importante de los polinizadores afectaría principalmente:",o:["La reproducción de muchas plantas con flores.","La formación de nubes.","El movimiento de las placas tectónicas."],c:0},
+        {q:"¿Cuál práctica favorece el aprovechamiento sustentable de los recursos naturales?",o:["Extraer recursos sin límites para aumentar la producción.","Utilizar los recursos considerando su capacidad de recuperación.","Sustituir todos los ecosistemas naturales por áreas urbanas."],c:1},
+        {q:"[Campaña de salud — Grupo A: 950 vacunados, 18 casos · Grupo B: 600 vacunados, 55 casos] ¿Qué conclusión está mejor apoyada por los datos?",o:["El grupo con mayor vacunación presentó menos casos registrados.","Las vacunas eliminan cualquier posibilidad de enfermedad.","La vacunación no tiene relación con el número de casos."],c:0},
+        {q:"¿Por qué en una investigación médica se utilizan grupos de comparación?",o:["Para aumentar el número de participantes únicamente.","Para evaluar si una variable influye en los resultados obtenidos.","Para evitar el análisis estadístico."],c:1},
+        {q:"El consumo excesivo de alimentos con alto contenido de azúcares y grasas puede aumentar el riesgo de desarrollar:",o:["Enfermedades crónicas no transmisibles.","Fracturas óseas por causas mecánicas.","Enfermedades hereditarias."],c:0},
+        {q:"¿Cuál medida tiene mayor impacto en la prevención de enfermedades transmitidas por agua contaminada?",o:["Hervir o potabilizar el agua destinada al consumo.","Disminuir la actividad física diaria.","Evitar la exposición a la luz solar."],c:0},
+        {q:"Un estudio muestra que, después de implementar campañas de higiene en una comunidad, disminuyeron las infecciones gastrointestinales. ¿Cuál interpretación es científicamente más adecuada?",o:["Las campañas podrían haber contribuido a reducir los contagios, aunque sería necesario analizar otros factores.","Las campañas de higiene son la única causa posible de la disminución observada.","La reducción de casos ocurrió por casualidad y no requiere investigación adicional."],c:0}
+      ]
+    },
+    {
+      name: "Inglés",
+      desc: "Reading comprehension, grammar and vocabulary (A2/B1).",
+      passage: {
+        title: "Reading — A Community Library Project",
+        paragraphs: [
+          "Last year, a group of students noticed that many children in their neighborhood did not have easy access to books. They decided to work together and create a small community library. They collected books from friends, teachers, and local businesses.",
+          "Every Saturday, volunteers open the library and organize reading activities for children. Some students also help younger kids with their homework. The project has become very popular because many families enjoy spending time there.",
+          "The organizers believe that reading can improve people's lives and help build a stronger community. They are now planning to add computers so visitors can also learn digital skills."
+        ]
+      },
+      questions: [
+        {q:"Why did the students create the community library?",o:["Because they wanted to sell books.","Because many children had limited access to books.","Because they needed a place to play sports."],c:1},
+        {q:"Where did the students get the books?",o:["Only from a public library.","From friends, teachers, and local businesses.","From a bookstore in another city."],c:1},
+        {q:"What do volunteers do every Saturday?",o:["They organize reading activities.","They repair computers.","They clean the neighborhood."],c:0},
+        {q:"According to the text, what is one future plan for the project?",o:["To build a new school.","To create a sports center.","To add computers for visitors."],c:2},
+        {q:"What is the main idea of the text?",o:["A group of students created a project to encourage reading and learning.","Children prefer computers to books.","Local businesses manage all educational activities."],c:0},
+        {q:"Complete the sentence.  «My parents ____ to work by car every day.»",o:["goes","go","going"],c:1},
+        {q:"Choose the correct option.  «Yesterday, we ____ a very interesting documentary.»",o:["watch","watched","watching"],c:1},
+        {q:"Complete the sentence.  «There ____ two restaurants near my house.»",o:["is","are","was"],c:1},
+        {q:"Choose the correct word.  «My brother is very good ____ mathematics.»",o:["at","on","in"],c:0},
+        {q:"Complete the sentence.  «She is reading a book, but her friends ____ television.»",o:["watches","are watching","watched"],c:1},
+        {q:"Choose the correct answer.  «I have ____ my homework already.»",o:["finish","finished","finishing"],c:1},
+        {q:"Complete the sentence.  «This backpack is ____ than that one.»",o:["cheap","cheaper","cheapest"],c:1},
+        {q:"Choose the correct option.  «We have lived here ____ 2022.»",o:["for","since","during"],c:1},
+        {q:"Complete the conversation.  «—____ do you usually get up? —I usually get up at six o'clock.»",o:["What","Where","What time"],c:2},
+        {q:"Choose the correct sentence.",o:["She doesn't likes coffee.","She doesn't like coffee.","She don't like coffee."],c:1},
+        {q:"Complete the sentence.  «If they study hard, they ____ the exam.»",o:["pass","will pass","passed"],c:1},
+        {q:"Choose the correct option.  «My sister enjoys ____ music in her free time.»",o:["listen","listening to","listened"],c:1},
+        {q:"Complete the sentence.  «The hospital is ____ the supermarket and the bank.»",o:["between","across","next"],c:0},
+        {q:"Choose the correct word.  «You ____ eat more fruits and vegetables to stay healthy.»",o:["should","shoulds","should to"],c:0},
+        {q:"Complete the sentence.  «Last weekend, my family and I ____ to the beach.»",o:["go","went","gone"],c:1}
+      ]
+    }
+  ]
+};
+
+/* ====================== CONFIG DE NIVELES ====================== */
+const LEVELS = [
+  {exam:EXAM1, cls:"p1", ico:"🌱", name:"Principiante", diff:"Fácil",
+   desc:"Conceptos básicos y problemas directos. Ideal para comenzar."},
+  {exam:EXAM2, cls:"p2", ico:"⚙️", name:"Medio", diff:"Intermedio",
+   desc:"Mayor interpretación, gráficas y conectores. Dificultad media."},
+  {exam:EXAM3, cls:"p3", ico:"🚀", name:"Avanzado", diff:"Difícil",
+   desc:"Razonamiento, distractores cercanos y análisis. Máxima exigencia."}
+];
+
+/* ====================== LÓGICA DE LA APP ====================== */
+const LETTERS = ["A","B","C","D"];
+let currentExam = null;
+let answers = {};
+
+const $ = id => document.getElementById(id);
+
+function show(screen){
+  ["screenIntro","screenExam","screenResult"].forEach(s=>$(s).classList.add("hidden"));
+  $(screen).classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+
+function totalQuestions(exam){
+  return exam.sections.reduce((a,s)=>a+s.questions.length,0);
+}
+
+function renderLevels(){
+  let html = "";
+  LEVELS.forEach((lv, i)=>{
+    const total = totalQuestions(lv.exam);
+    html += '<div class="level '+lv.cls+'" data-i="'+i+'">'+
+              '<div class="ico">'+lv.ico+'</div>'+
+              '<h3>'+lv.name+'</h3>'+
+              '<span class="diff">'+lv.diff+'</span>'+
+              '<p class="lvl-desc">'+lv.desc+'</p>'+
+              '<button class="btn-main">Iniciar</button>'+
+              '<span class="qcount">'+total+' preguntas</span>'+
+            '</div>';
+  });
+  $("levelCards").innerHTML = html;
+  document.querySelectorAll(".level").forEach(card=>{
+    card.addEventListener("click", ()=>{
+      startExam(LEVELS[parseInt(card.dataset.i)].exam);
+    });
+  });
+}
+
+function passageHTML(p){
+  let h = '<div class="passage"><h4>'+p.title+'</h4>';
+  p.paragraphs.forEach(par=> h += '<p>'+par+'</p>');
+  return h + '</div>';
+}
+
+function startExam(exam){
+  currentExam = exam;
+  answers = {};
+  $("unansweredWarn").classList.add("hidden");
+  delete $("unansweredWarn").dataset.confirmed;
+  $("finishCard").classList.remove("hidden");
+  $("examTitle").textContent = exam.title;
+  $("examSubtitle").textContent = "Responde todas las preguntas y presiona «Finalizar examen».";
+  $("subhdr").textContent = exam.title;
+  $("progressTop").classList.remove("hidden");
+  $("plLeft").textContent = exam.title;
+
+  let html = "";
+  let qNum = 0;
+  exam.sections.forEach((sec, si)=>{
+    html += '<div class="card">';
+    html += '<h3 class="section-title">'+sec.name+'</h3>';
+    if(sec.desc) html += '<p class="section-desc">'+sec.desc+'</p>';
+    if(sec.passage) html += passageHTML(sec.passage);
+    sec.questions.forEach((qq, qi)=>{
+      if(sec.passage2 && sec.passage2.beforeIndex === qi){
+        html += passageHTML(sec.passage2);
+      }
+      qNum++;
+      const key = si+"-"+qi;
+      html += '<div class="q" id="q-'+key+'">';
+      html += '<div class="qtext"><span class="num">'+qNum+'.</span> '+qq.q+'</div>';
+      qq.o.forEach((opt, oi)=>{
+        html += '<label class="opt" data-key="'+key+'" data-opt="'+oi+'">'+
+                '<input type="radio" name="r-'+key+'" value="'+oi+'">'+
+                '<strong>'+LETTERS[oi]+')</strong> '+opt+'</label>';
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  $("examBody").innerHTML = html;
+
+  document.querySelectorAll(".opt").forEach(lbl=>{
+    lbl.addEventListener("click", ()=>{
+      const key = lbl.dataset.key;
+      const opt = parseInt(lbl.dataset.opt);
+      answers[key] = opt;
+      document.querySelectorAll('.opt[data-key="'+key+'"]').forEach(l=>l.classList.remove("sel"));
+      lbl.classList.add("sel");
+      updateProgress();
+    });
+  });
+  updateProgress();
+  show("screenExam");
+}
+
+function updateProgress(){
+  const total = totalQuestions(currentExam);
+  const done = Object.keys(answers).length;
+  $("plRight").textContent = done + " / " + total + " respondidas";
+  $("plFill").style.width = (done/total*100) + "%";
+}
+
+function finishExam(){
+  const exam = currentExam;
+  const total = totalQuestions(exam);
+  const done = Object.keys(answers).length;
+  if(done < total){
+    const w = $("unansweredWarn");
+    w.classList.remove("hidden");
+    w.textContent = "Te faltan "+(total-done)+" preguntas por responder. Puedes finalizar de todos modos o completarlas.";
+    if(!w.dataset.confirmed){ w.dataset.confirmed = "1"; return; }
+  }
+  let correct = 0;
+  const perSection = [];
+  exam.sections.forEach((sec, si)=>{
+    let sc = 0;
+    sec.questions.forEach((qq, qi)=>{
+      const key = si+"-"+qi;
+      if(answers[key] === qq.c){ sc++; correct++; }
+    });
+    perSection.push({name:sec.name, score:sc, total:sec.questions.length});
+  });
+  showResult(exam, correct, total, perSection);
+}
+
+function showResult(exam, correct, total, perSection){
+  const pct = Math.round(correct/total*100);
+  $("resultTitle").textContent = "Resultado · " + exam.title;
+  $("scoreNum").textContent = correct + " / " + total;
+  $("scorePct").textContent = pct + "% de aciertos";
+  let msg, color;
+  if(pct>=80){ msg="¡Excelente desempeño!"; color="var(--verde)"; }
+  else if(pct>=60){ msg="Buen trabajo, sigue practicando."; color="var(--azul2)"; }
+  else { msg="Necesitas repasar estos temas."; color="var(--rojo)"; }
+  $("scoreMsg").textContent = msg;
+  $("scoreMsg").style.color = color;
+  $("scoreNum").style.color = color;
+
+  let t = '<tr><td colspan="3" style="padding-top:6px;font-weight:700;color:var(--azul)">Resultados por área</td></tr>';
+  perSection.forEach(s=>{
+    const p = Math.round(s.score/s.total*100);
+    t += '<tr><td>'+s.name+'</td>'+
+         '<td><div class="minibar"><span style="width:'+p+'%"></span></div></td>'+
+         '<td style="text-align:right;white-space:nowrap">'+s.score+'/'+s.total+'</td></tr>';
+  });
+  $("sectionTable").innerHTML = t;
+  $("subhdr").textContent = "Resultados";
+  show("screenResult");
+}
+
+function reviewAnswers(){
+  // solicitar clave de acceso (solo quien la tenga puede ver las respuestas)
+  const ACCESS_KEY = "0807";
+  const entered = prompt("Ingresa la clave de 4 dígitos para ver las respuestas correctas:");
+  if(entered === null) return;
+  if(entered.trim() !== ACCESS_KEY){
+    alert("Clave incorrecta. No tienes acceso a las respuestas correctas.");
+    return;
+  }
+  const exam = currentExam;
+  show("screenExam");
+  $("examSubtitle").textContent = "Revisión de respuestas correctas.";
+  $("finishCard").classList.add("hidden");
+  exam.sections.forEach((sec, si)=>{
+    sec.questions.forEach((qq, qi)=>{
+      const key = si+"-"+qi;
+      const user = answers[key];
+      document.querySelectorAll('.opt[data-key="'+key+'"]').forEach(lbl=>{
+        const oi = parseInt(lbl.dataset.opt);
+        lbl.classList.remove("sel");
+        lbl.style.pointerEvents = "none";
+        if(oi === qq.c){ lbl.classList.add("correct"); }
+        if(user === oi && user !== qq.c){ lbl.classList.add("wrong"); }
+      });
+      const qel = $("q-"+key);
+      const tagEl = document.createElement("span");
+      if(user === qq.c){ tagEl.className="tag ok"; tagEl.textContent="Correcta"; }
+      else { tagEl.className="tag no"; tagEl.textContent = (user===undefined?"Sin responder":"Incorrecta"); }
+      qel.querySelector(".qtext").appendChild(tagEl);
+    });
+  });
+  window.scrollTo(0,0);
+}
+
+function goHome(){
+  currentExam = null;
+  $("subhdr").textContent = "Elige tu nivel de dificultad";
+  $("progressTop").classList.add("hidden");
+  show("screenIntro");
+}
+
+$("btnFinish").addEventListener("click", finishExam);
+$("btnReview").addEventListener("click", reviewAnswers);
+$("btnHome").addEventListener("click", goHome);
+
+renderLevels();
+</script>
+</body>
+</html>
